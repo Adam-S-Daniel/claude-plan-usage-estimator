@@ -123,6 +123,19 @@ end), which is sound but less precise than exact times. Use the meter you can se
 another device) still enters a segment unseen: it can only push the fitted
 weights up, or make the fit infeasible.
 
+The AI usage dashboard writes such runs from its own logs and meter readings
+(`tools/export-kit-run.mjs` in Adam-S-Daniel/ai-usage-dashboard), one segment
+per stretch with no cloud trace, scheduled run or uncounted tokens within 15
+minutes. Checked 2026-12-05 on synthetic data shaped like it (one model, 32
+hours in two segments, 131 readings in whole percents, the meter charging 0.8
+of the table): the fit was feasible and held each true value, but the ranges
+were wide, about 0.2 to 1.9 times the table for output, 0.07 to 2.0 for cache
+reads and 0 to 1.9 for cache writes, because whole-percent readings and token
+kinds that rise together pin each weight only loosely. Read a fit from
+everyday use by its ranges, not by `point`, which is only the solution with
+the widest margin. It can show a table value to be out of range; it cannot
+replace a measuring run.
+
 ## Run 1: a mixed workload
 
 79 Opus runs then 106 Sonnet runs of real agent tasks (742 calls, 12 fixtures,
