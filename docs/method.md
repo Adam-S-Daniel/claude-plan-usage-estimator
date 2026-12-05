@@ -106,6 +106,19 @@ shifts every later reading. Runs with no `guard.json`, the two committed ones,
 were kept clean by scheduling (quiet windows) and are graded by schedule only:
 their intervals carry no `grade` and count as usable.
 
+## Runs from everyday use (segments)
+
+A guarded run spends allowance on purpose. Everyday logged work can also be
+fitted, with no new spending, if outside use is kept out. Such a run marks
+each call and reading with a `segment`: a stretch with no known outside use
+(no session that leaves no log, no scheduled run, nothing the service counted
+beyond the logs). `kit/fit.py` gives each meter its own offset in each
+segment, and a reading sees only its own segment's calls, so whatever moved
+the meter between segments drops out. Only the weights get ranges; the
+offsets are nuisance values. Use the meter you can see nothing of (a chat,
+another device) still enters a segment unseen: it can only push the fitted
+weights up, or make the fit infeasible.
+
 ## Run 1: a mixed workload
 
 79 Opus runs then 106 Sonnet runs of real agent tasks (742 calls, 12 fixtures,

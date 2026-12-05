@@ -10,6 +10,10 @@ and each reading with bounds [lo, hi) gives two rows:
   lo + d <= V   and   V <= hi - 1e-6 - d
 d is a margin; it may go down to -tolerance. The point estimate maximizes d;
 each variable's range is its min and max with d fixed at -tolerance.
+
+A run taken from everyday use rather than from blocks.py is cut into segments:
+calls and readings carry a `segment`, each a stretch with no known outside
+use, and each meter gets its own offset per segment (see docs/method.md).
 Needs numpy and scipy.
 """
 import argparse
@@ -75,7 +79,8 @@ def build_calls(calls, readings, spec, prior):
                     fixed[m] += e["factor"] * w * n / 1e6
                 elif prior_weight(prior, m, c["model"], t) is not None:
                     raise ValueError(f"{c['model']}/{t} on meter {m} has tokens but is neither free, fixed nor ignored")
-        out.append({"t0": parse_iso(c["started"]), "t1": parse_iso(c["ended"]), "var": var, "fixed": fixed})
+        out.append({"t0": parse_iso(c["started"]), "t1": parse_iso(c["ended"]), "var": var, "fixed": fixed,
+                    "segment": c.get("segment")})
     return meters, free, names, out
 
 
@@ -96,32 +101,56 @@ def charge_matrix(calls, times, mode):
     raise ValueError(f"unknown charge mode {mode!r}")
 
 
+def segments_of(calls, obs):
+    """The segments in order of first appearance; [None] for a run with none."""
+    seen = []
+    for x in [o[4] for o in obs] + [c["segment"] for c in calls]:
+        if x not in seen:
+            seen.append(x)
+    return seen or [None]
+
+
 def solve(meters, names, free, calls, obs, mode, tol):
-    """obs: list of (meter, time, lo, hi). Returns the solve result dict."""
-    n_off, n_free = len(meters), len(names)
-    cols = [f"offset.{m}" for m in meters] + names
-    nv = len(cols) + 1  # + margin d
+    """obs: list of (meter, time, lo, hi, segment). Returns the solve result dict.
+
+    A run may be cut into segments, stretches known to hold no outside use: each meter has its own offset in each
+    segment, and a reading sees only the calls of its own segment. A run with no segments is one segment."""
     if not obs:
         return {"feasible": False, "readings": 0}
-    S = charge_matrix(calls, [o[1] for o in obs], mode)
-    V = np.array([c["var"] for c in calls]).reshape(len(calls), n_free)
-    F = {m: np.array([c["fixed"][m] for c in calls]) for m in meters}
+    segs = segments_of(calls, obs)
+    offsets = [(m, g) for g in segs for m in meters]
+    n_off, n_free = len(offsets), len(names)
+    cols = [f"offset.{m}" if g is None else f"offset.{m}@{g}" for m, g in offsets] + names
+    nv = len(cols) + 1  # + margin d
+    # Per reading: the free variables' millions of tokens charged by then, and the fixed points, in its own segment.
+    X = np.zeros((len(obs), n_free))
+    FX = np.zeros(len(obs))
+    for g in segs:
+        ri = [i for i, o in enumerate(obs) if o[4] == g]
+        cj = [j for j, c in enumerate(calls) if c["segment"] == g]
+        if not ri or not cj:
+            continue
+        sub = [calls[j] for j in cj]
+        S = charge_matrix(sub, [obs[i][1] for i in ri], mode)
+        V = np.array([c["var"] for c in sub]).reshape(len(sub), n_free)
+        Xg = S.dot(V) if n_free else np.zeros((len(ri), 0))
+        for k, i in enumerate(ri):
+            X[i] = Xg[k]
+            FX[i] = float(S[k].dot(np.array([c["fixed"][obs[i][0]] for c in sub])))
     A, b = [], []
-    for i, (m, _t, lo, hi) in enumerate(obs):
+    for i, (m, _t, lo, hi, g) in enumerate(obs):
         row = np.zeros(nv)
-        row[meters.index(m)] = 1
+        row[offsets.index((m, g))] = 1
         mask = np.array([fm == m for fm, _e in free], dtype=bool)
-        x = S[i].dot(V) if n_free else np.zeros(0)
-        row[n_off:n_off + n_free] = np.where(mask, x, 0.0)
-        fx = float(S[i].dot(F[m]))
+        row[n_off:n_off + n_free] = np.where(mask, X[i], 0.0)
         r1 = -row
         r1[-1] = 1
         A.append(r1)
-        b.append(fx - lo)
+        b.append(FX[i] - lo)
         r2 = row.copy()
         r2[-1] = 1
         A.append(r2)
-        b.append(hi - ONE_MICRO - fx)
+        b.append(hi - ONE_MICRO - FX[i])
     A, b = np.array(A), np.array(b)
     bounds = [(None, None)] * n_off + [(0, None)] * n_free + [(-tol, None)]
 
@@ -138,12 +167,17 @@ def solve(meters, names, free, calls, obs, mode, tol):
         return {"feasible": False, "readings": len(obs)}
     res = {"feasible": True, "readings": len(obs), "margin": float(best.x[-1]),
            "point": {n: float(best.x[i]) for i, n in enumerate(cols)}, "range": {}}
-    for i, n in enumerate(cols):
+    # With many segments the offsets are nuisance values: only the weights get ranges.
+    ranged = range(len(cols)) if len(segs) == 1 else range(n_off, len(cols))
+    for i in ranged:
+        n = cols[i]
         cc = np.zeros(nv)
         cc[i] = 1
         lo_, hi_ = lp(cc, -tol), lp(-cc, -tol)
         res["range"][n] = [float(lo_.x[i]) if lo_.status == 0 else None,
                            float(hi_.x[i]) if hi_.status == 0 else None]
+    if len(segs) > 1:
+        res["segments"] = len(segs)
     return res
 
 
@@ -171,12 +205,13 @@ def fit_run(run_dir, spec=None):
                              f"a run with a contaminated interval is not fitted. Record a correction or trim the run")
     meters, free, names, cc = build_calls(calls, readings, spec, prior)
     tol, mode = spec["tolerance"], spec["charge"]
-    cli = [(r["meter"], parse_iso(r["at"]), *reading_bounds(r["percent"], "cli"))
+    cli = [(r["meter"], parse_iso(r["at"]), *reading_bounds(r["percent"], "cli"), r.get("segment"))
            for r in readings if r["reader"] == "cli"]
     coll = [r for r in readings if r["reader"] == "usage_endpoint"]
 
     def with_coll(reader):
-        return cli + [(r["meter"], parse_iso(r["at"]), *reading_bounds(r["percent"], reader)) for r in coll]
+        return cli + [(r["meter"], parse_iso(r["at"]), *reading_bounds(r["percent"], reader), r.get("segment"))
+                      for r in coll]
 
     solves = {
         "round": solve(meters, names, free, cc, with_coll("usage_endpoint"), mode, tol),

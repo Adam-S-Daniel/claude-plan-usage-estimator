@@ -170,3 +170,25 @@ def test_models_without_a_row_on_the_fable_meter_are_not_counted():
     from usage_weights import load_table
     prior = load_table("atlas-2026-10-29")
     assert fit.prior_weight(prior, "fable", "claude-opus-5-5", "output") is None
+
+
+def test_segments_each_get_an_offset_and_skip_outside_use_between_them(tmp_path):
+    true_w = 3.1
+    calls, readings = _synthetic(true_w, 10.37)
+    # Outside use of 7 points lands between minute 29 and 30, which no call accounts for.
+    for r in readings[30:]:
+        r["percent"] += 7
+    # One stretch, no segments: the jump has no tokens to explain it.
+    (tmp_path / "fit-spec.json").write_text(json.dumps(SPEC))
+    run = _write(tmp_path, calls, readings)
+    assert fit.fit_run(run)["solves"]["none"]["feasible"] is False
+    # Two segments either side of it: the fit holds, and the weight is still inside its range.
+    for i, (c, r) in enumerate(zip(calls, readings)):
+        c["segment"] = r["segment"] = "a" if i < 30 else "b"
+    _write(tmp_path, calls, readings)
+    res = fit.fit_run(run)["solves"]["none"]
+    assert res["feasible"] and res["segments"] == 2
+    assert set(res["point"]) == {"offset.all_models@a", "offset.all_models@b", "all_models/fable.output"}
+    lo, hi = res["range"]["all_models/fable.output"]
+    assert lo <= true_w <= hi
+    assert "offset.all_models@a" not in res["range"]
