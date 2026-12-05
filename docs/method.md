@@ -115,7 +115,11 @@ each call and reading with a `segment`: a stretch with no known outside use
 beyond the logs). `kit/fit.py` gives each meter its own offset in each
 segment, and a reading sees only its own segment's calls, so whatever moved
 the meter between segments drops out. Only the weights get ranges; the
-offsets are nuisance values. Use the meter you can see nothing of (a chat,
+offsets are nuisance values. A log that keeps only five-minute sums says when
+a call ended only to within its window; charge mode `bounds` holds each
+reading's low side to the most that could have been charged (every call at its
+window's start) and its high side to the least (every call at its window's
+end), which is sound but less precise than exact times. Use the meter you can see nothing of (a chat,
 another device) still enters a segment unseen: it can only push the fitted
 weights up, or make the fit infeasible.
 

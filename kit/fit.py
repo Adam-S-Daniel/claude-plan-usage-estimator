@@ -14,6 +14,9 @@ each variable's range is its min and max with d fixed at -tolerance.
 A run taken from everyday use rather than from blocks.py is cut into segments:
 calls and readings carry a `segment`, each a stretch with no known outside
 use, and each meter gets its own offset per segment (see docs/method.md).
+Such a log is often summed into windows, so a call is known only to have
+ended between `started` and `ended`: charge mode "bounds" fits that without
+guessing where in the window it ended.
 Needs numpy and scipy.
 """
 import argparse
@@ -98,7 +101,7 @@ def charge_matrix(calls, times, mode):
         safe = np.where(span > 0, span, 1.0)
         lin = np.clip((t - t0[None, :]) / safe[None, :], 0.0, 1.0)
         return np.where(span[None, :] > 0, lin, (t1[None, :] <= t).astype(float))
-    raise ValueError(f"unknown charge mode {mode!r}")
+    raise ValueError(f"unknown charge mode {mode!r}")  # "bounds" is split into start and end by solve()
 
 
 def segments_of(calls, obs):
@@ -123,34 +126,40 @@ def solve(meters, names, free, calls, obs, mode, tol):
     cols = [f"offset.{m}" if g is None else f"offset.{m}@{g}" for m, g in offsets] + names
     nv = len(cols) + 1  # + margin d
     # Per reading: the free variables' millions of tokens charged by then, and the fixed points, in its own segment.
-    X = np.zeros((len(obs), n_free))
-    FX = np.zeros(len(obs))
+    # "bounds" is for calls known only to have ended somewhere between started and ended (a log summed into
+    # windows): the meter can be no higher than if every such call was charged at its start, and no lower than if
+    # each waited until its end, so the reading's low side uses the first and its high side the second.
+    lo_mode, hi_mode = ("start", "end") if mode == "bounds" else (mode, mode)
+    X = {lo_mode: np.zeros((len(obs), n_free)), hi_mode: np.zeros((len(obs), n_free))}
+    FX = {lo_mode: np.zeros(len(obs)), hi_mode: np.zeros(len(obs))}
     for g in segs:
         ri = [i for i, o in enumerate(obs) if o[4] == g]
         cj = [j for j, c in enumerate(calls) if c["segment"] == g]
         if not ri or not cj:
             continue
         sub = [calls[j] for j in cj]
-        S = charge_matrix(sub, [obs[i][1] for i in ri], mode)
         V = np.array([c["var"] for c in sub]).reshape(len(sub), n_free)
-        Xg = S.dot(V) if n_free else np.zeros((len(ri), 0))
-        for k, i in enumerate(ri):
-            X[i] = Xg[k]
-            FX[i] = float(S[k].dot(np.array([c["fixed"][obs[i][0]] for c in sub])))
+        for md in X:
+            S = charge_matrix(sub, [obs[i][1] for i in ri], md)
+            Xg = S.dot(V) if n_free else np.zeros((len(ri), 0))
+            for k, i in enumerate(ri):
+                X[md][i] = Xg[k]
+                FX[md][i] = float(S[k].dot(np.array([c["fixed"][obs[i][0]] for c in sub])))
     A, b = [], []
     for i, (m, _t, lo, hi, g) in enumerate(obs):
-        row = np.zeros(nv)
-        row[offsets.index((m, g))] = 1
         mask = np.array([fm == m for fm, _e in free], dtype=bool)
-        row[n_off:n_off + n_free] = np.where(mask, X[i], 0.0)
-        r1 = -row
+        r1 = np.zeros(nv)
+        r1[offsets.index((m, g))] = -1
+        r1[n_off:n_off + n_free] = -np.where(mask, X[lo_mode][i], 0.0)
         r1[-1] = 1
         A.append(r1)
-        b.append(FX[i] - lo)
-        r2 = row.copy()
+        b.append(FX[lo_mode][i] - lo)
+        r2 = np.zeros(nv)
+        r2[offsets.index((m, g))] = 1
+        r2[n_off:n_off + n_free] = np.where(mask, X[hi_mode][i], 0.0)
         r2[-1] = 1
         A.append(r2)
-        b.append(hi - ONE_MICRO - FX[i])
+        b.append(hi - ONE_MICRO - FX[hi_mode][i])
     A, b = np.array(A), np.array(b)
     bounds = [(None, None)] * n_off + [(0, None)] * n_free + [(-tol, None)]
 

@@ -192,3 +192,28 @@ def test_segments_each_get_an_offset_and_skip_outside_use_between_them(tmp_path)
     lo, hi = res["range"]["all_models/fable.output"]
     assert lo <= true_w <= hi
     assert "offset.all_models@a" not in res["range"]
+
+
+def test_bounds_fits_calls_known_only_by_their_window(tmp_path):
+    true_w = 3.1
+    calls, readings = _synthetic(true_w, 10.37)
+    # The log keeps five-minute sums: each call is known only to have ended inside its window.
+    windows = {}
+    for c in calls:
+        sec = int(fit.parse_iso(c["ended"]).timestamp()) % 86400
+        w = sec - sec % 300
+        agg = windows.setdefault(w, {"tag": "w", "model": FABLE, "started": _iso(w), "ended": _iso(w + 300),
+                                     "tokens": dict.fromkeys(c["tokens"], 0), "cost_usd": 0.0})
+        agg["tokens"]["output"] += c["tokens"]["output"]
+    summed = list(windows.values())
+    spec = copy.deepcopy(SPEC)
+    spec["charge"] = "bounds"
+    (tmp_path / "fit-spec.json").write_text(json.dumps(spec))
+    res = fit.fit_run(_write(tmp_path, summed, readings))["solves"]["none"]
+    assert res["feasible"]
+    lo, hi = res["range"]["all_models/fable.output"]
+    assert lo <= true_w <= hi
+    # With the exact calls the range is narrower: the windows cost precision, never truth.
+    (tmp_path / "fit-spec.json").write_text(json.dumps(SPEC))
+    exact = fit.fit_run(_write(tmp_path, calls, readings))["solves"]["none"]["range"]["all_models/fable.output"]
+    assert lo <= exact[0] and exact[1] <= hi
