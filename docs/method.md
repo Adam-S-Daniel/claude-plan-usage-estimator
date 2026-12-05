@@ -106,6 +106,36 @@ shifts every later reading. Runs with no `guard.json`, the two committed ones,
 were kept clean by scheduling (quiet windows) and are graded by schedule only:
 their intervals carry no `grade` and count as usable.
 
+## Runs from everyday use (segments)
+
+A guarded run spends allowance on purpose. Everyday logged work can also be
+fitted, with no new spending, if outside use is kept out. Such a run marks
+each call and reading with a `segment`: a stretch with no known outside use
+(no session that leaves no log, no scheduled run, nothing the service counted
+beyond the logs). `kit/fit.py` gives each meter its own offset in each
+segment, and a reading sees only its own segment's calls, so whatever moved
+the meter between segments drops out. Only the weights get ranges; the
+offsets are nuisance values. A log that keeps only five-minute sums says when
+a call ended only to within its window; charge mode `bounds` holds each
+reading's low side to the most that could have been charged (every call at its
+window's start) and its high side to the least (every call at its window's
+end), which is sound but less precise than exact times. Use the meter you can see nothing of (a chat,
+another device) still enters a segment unseen: it can only push the fitted
+weights up, or make the fit infeasible.
+
+The AI usage dashboard writes such runs from its own logs and meter readings
+(`tools/export-kit-run.mjs` in its repository), one segment
+per stretch with no cloud trace, scheduled run or uncounted tokens within 15
+minutes. Checked 2026-12-05 on synthetic data shaped like it (one model, 32
+hours in two segments, 131 readings in whole percents, the meter charging 0.8
+of the table): the fit was feasible and held each true value, but the ranges
+were wide, about 0.2 to 1.9 times the table for output, 0.07 to 2.0 for cache
+reads and 0 to 1.9 for cache writes, because whole-percent readings and token
+kinds that rise together pin each weight only loosely. Read a fit from
+everyday use by its ranges, not by `point`, which is only the solution with
+the widest margin. It can show a table value to be out of range; it cannot
+replace a measuring run.
+
 ## Run 1: a mixed workload
 
 79 Opus runs then 106 Sonnet runs of real agent tasks (742 calls, 12 fixtures,
