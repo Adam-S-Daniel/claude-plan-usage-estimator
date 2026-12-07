@@ -136,6 +136,26 @@ everyday use by its ranges, not by `point`, which is only the solution with
 the widest margin. It can show a table value to be out of range; it cannot
 replace a measuring run.
 
+The first real run, exported 2026-12-05 once about half the event sessions
+linked to cloud traces, had 89 segments (144 hours, 521 calls, 878 readings,
+no CLI readings). The all-models meter rose 38 points, of which the current
+table explains 32. With charge mode `bounds` and tolerance 0.03 the fit is
+infeasible. No segment is infeasible alone; dropping one 2.75-hour segment
+(2026-11-10, no cloud session active, mostly Opus cache reads, the all-models
+meter up 2 points and the Fable meter flat) makes the other 88 feasible. Use
+the logs never saw, or the timing of the two meter steps, is the likely cause;
+it was not confirmed. The full set first fits at tolerance 0.138. Without that
+segment only a few weights are pinned, and two sit far above the table: Sonnet
+1-hour cache write, 2.09 to 2.94 on the all-models meter against an assumed
+0.19, and Fable cache read, 0.1305 to 0.1356 on the Fable meter against a
+measured 0.0407. Opus cache read (0.0005 to 0.008) sits just under the table's
+0.0106, and Fable 1-hour cache write fits on the all-models meter but sits
+under the table on the Fable meter (1.08 to 1.45 against 1.66). The rest run from 0
+to several times the table. Use the logs never saw pushes fitted weights up, so
+these two may be inflated by it rather than wrong in the table; the table was
+left as it is until a measuring run of those two types settles it. Repeat the fit as
+more traces link (the dashboard's `tools/refit-weights.sh`).
+
 ## Run 1: a mixed workload
 
 79 Opus runs then 106 Sonnet runs of real agent tasks (742 calls, 12 fixtures,
