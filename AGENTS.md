@@ -52,6 +52,8 @@ read; only in replies to the user.
 <!-- END MANAGED SECTION -->
 ## Repo-specific additions
 
+- Adding a workflow, changing a workflow's steps or triggers, or moving a file a workflow depends on: run `/adam-coding-anywhere:workflow-path-audit` first, and keep each `pull_request`/`push` workflow's salient-path filter (and any table of them in this file) current.
+
 **Run the tests** from the repo root:
 
 ```bash
