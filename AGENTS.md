@@ -67,7 +67,8 @@ package, data, kit or docs.
 
 **Action pins use the legacy form** (full 40-hex SHA, no version comment), not
 `actions.lock`: in the lockfile form the sync stops delivering
-`agent-checks.yml`, and this repo has two third-party actions.
+`agent-checks.yml`, and this repo's workflows use three actions (`actions/checkout`,
+`actions/setup-python`, `actions/create-github-app-token`), all GitHub-owned.
 
 **Workflows and required checks.** The required contexts on `main` are `test`
 and `agent-checks` (declared in repo-settings' `fleet.yml`).
@@ -77,3 +78,4 @@ and `agent-checks` (declared in repo-settings' `fleet.yml`).
 | `ci.yml` | `test` | `pull_request`, push to `main` | None: a required check cannot use `on.paths`, and every file is tested (tables, function, kit, committed runs, the data-clean scan) | Yes |
 | `agent-checks.yml` | `agent-checks` | `pull_request`, push to `main` | None: required; the runner passes when nothing it checks changed. Delivered by the fleet sync | Yes |
 | `dependabot-auto-merge.yml` | `sweep` | schedule, `workflow_dispatch` | Not applicable. Delivered by the fleet sync | No |
+| `privacy-comment-alert.yml` | `scan` | `issue_comment`, `issues`, `pull_request_review_comment`, `pull_request_review` | Not applicable: it runs on comment events, not on pull request code. Delivered once by the fleet sync | No: it can never report on a pull request's head, so a required context would block every merge |
