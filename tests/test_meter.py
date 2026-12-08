@@ -1,6 +1,6 @@
 import pytest
 
-from usage_weights.meter import CLI_METER_KEYS, percent_from_cli_fraction, reading_bounds
+from usage_weights.meter import CLI_METER_KEYS, delta_bounds, percent_from_cli_fraction, reading_bounds
 
 
 def test_bounds():
@@ -29,3 +29,23 @@ def test_percent_rejects():
 
 def test_cli_keys():
     assert CLI_METER_KEYS == {"all_models": "seven_day", "fable": "seven_day_overage_included"}
+
+
+def test_delta_bounds():
+    # a CLI delta of 0 is anything within a point either way
+    assert delta_bounds(63, 64, "cli") == (0, 2)
+    assert delta_bounds(63, 63, "cli") == (-1, 1)
+    assert delta_bounds(63, 66, "usage_endpoint") == (2, 4)
+    assert delta_bounds(70, 63, "cli") == (-8, -6)  # a reset or a correction reads negative
+
+
+def test_delta_bounds_is_the_difference_of_reading_bounds():
+    for reader in ("cli", "usage_endpoint"):
+        b_low, b_high = reading_bounds(10, reader)
+        a_low, a_high = reading_bounds(25, reader)
+        assert delta_bounds(10, 25, reader) == (a_low - b_high, a_high - b_low)
+
+
+def test_delta_bounds_rejects_unknown_reader():
+    with pytest.raises(ValueError):
+        delta_bounds(63, 64, "other")
