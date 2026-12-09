@@ -14,8 +14,27 @@ def test_packaged_vectors_pass():
 
 
 def test_ids_cover_every_fn_and_start_with_it():
-    doc = vectors.load_vectors("v1")
-    assert {c["fn"] for c in doc["cases"]} == set(vectors.FUNCTIONS)
+    cases = [c for name in vectors.packaged_vectors() for c in vectors.load_vectors(name)["cases"]]
+    assert {c["fn"] for c in cases} == set(vectors.FUNCTIONS)
+    ids = [c["id"] for c in cases]
+    assert len(ids) == len(set(ids))
+
+
+def test_v1_is_frozen_to_the_functions_it_had():
+    # Consumers pin v1 by sha256 and have an adapter per fn; new functions get a new file.
+    assert {c["fn"] for c in vectors.load_vectors("v1")["cases"]} == set(vectors.FUNCTIONS) - {"table_for"}
+
+
+def test_table_for_vectors_pass():
+    count, failures = vectors.run_vectors("v2")
+    assert failures == []
+    assert count >= 20
+
+
+def test_the_default_runs_every_packaged_file(capsys):
+    total = sum(len(vectors.load_vectors(n)["cases"]) for n in vectors.packaged_vectors())
+    assert main(["vectors"]) == 0
+    assert f"{total} of {total} vectors pass" in capsys.readouterr().out
 
 
 def _write(tmp_path, cases):
