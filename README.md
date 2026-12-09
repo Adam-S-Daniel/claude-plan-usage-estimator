@@ -83,21 +83,64 @@ Always name a table id (`load_table("2026-11-20")`); there is no "latest", so
 your numbers do not move under you. Pin the release tag of this repo too.
 Tables are never edited after release: a new measurement is a new dated file.
 
+## Table index
+
+`usage_weights/data/index.json` says which table prices an instant. It sits
+beside the `weights/` folder, not in it, so `list_tables()` does not list it.
+It holds the tables that price, in order, each `{id, effective, usd_per_point}`:
+`effective` is a UTC instant (`...Z`) and `usd_per_point` is what one point is
+worth, in dollars, for a record that has no token counts. A table prices what
+happens from its `effective` instant on, so a new table never changes an
+earlier week.
+
+```python
+from usage_weights import table_for, load_index
+table_for("2026-12-09T12:00:00Z")   # "2026-11-20"; also takes an aware datetime
+load_index()                        # the packaged index, validated
+```
+
+`table_for` returns the id of the last entry whose `effective` is not after the
+instant, and raises `ValueError` for an instant before the first entry or one
+with no time zone. `load_index` (and `validate_index`) refuse an index that is
+unsorted or has equal instants, repeats an id, names a table that is not in
+`weights/`, or has a rate that is not above zero.
+
+Today the index lists one table, `2026-11-20`, at 12.35 dollars a point. Its
+`effective` is 2025-01-01T00:00:00Z, which is before the first run on record
+(2026-11-19), so every instant on record resolves to it; it is the one
+backdated entry. `atlas-2026-10-29` is a prior that never priced anything and
+is not listed.
+
+Rules for changing it:
+
+- Released tables and index entries are never edited. A new table is a new
+  entry at the end.
+- A new entry's `effective` is a weekly reset of the account at least 14 days
+  after the release, so a week is priced by one table and a consumer has time to
+  pin the release before the table takes effect.
+- A consumer pins a commit of this repo, takes the table for a time from its
+  pinned index and never follows "latest".
+
 ## Test vectors
 
 `usage_weights/data/vectors/v1.json` holds language-neutral cases (`id`, `fn`,
 `input`, `expect`) for the token split, model resolution, `estimate`, the meter
-readers' bounds and `api_usd`. Another implementation of these rules runs the
-cases that apply to it; this repo's CI runs all of them:
+readers' bounds and `api_usd`. `v2.json` holds the cases for `table_for`, each
+with its index inline so the cases do not depend on the tables a release ships.
+A new function gets a new vector file; a released vector file is never edited,
+because consumers pin it by checksum. Another implementation of these rules runs
+the cases that apply to it; this repo's CI runs all of them:
 
 ```
 python -m usage_weights vectors
 ```
 
-It prints how many pass and exits 1, naming each failing id, on any mismatch.
+It runs every packaged vector file (name one, such as `v2`, to run only it),
+prints how many pass and exits 1, naming each failing id, on any mismatch.
 The file ships with the package, so a consumer that pins a commit gets the cases
-that match the code and tables it pinned. Version 0.2.0 adds the vectors and
-`delta_bounds`; no weight table or estimate changed.
+that match the code and tables it pinned. Version 0.2.0 added the vectors and
+`delta_bounds`; version 0.3.0 adds the table index, `table_for` and `v2.json`.
+No weight table or estimate changed in either.
 
 ## Run the kit
 
