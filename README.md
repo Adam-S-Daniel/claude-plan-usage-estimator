@@ -83,6 +83,22 @@ Always name a table id (`load_table("2026-11-20")`); there is no "latest", so
 your numbers do not move under you. Pin the release tag of this repo too.
 Tables are never edited after release: a new measurement is a new dated file.
 
+## Test vectors
+
+`usage_weights/data/vectors/v1.json` holds language-neutral cases (`id`, `fn`,
+`input`, `expect`) for the token split, model resolution, `estimate`, the meter
+readers' bounds and `api_usd`. Another implementation of these rules runs the
+cases that apply to it; this repo's CI runs all of them:
+
+```
+python -m usage_weights vectors
+```
+
+It prints how many pass and exits 1, naming each failing id, on any mismatch.
+The file ships with the package, so a consumer that pins a commit gets the cases
+that match the code and tables it pinned. Version 0.2.0 adds the vectors and
+`delta_bounds`; no weight table or estimate changed.
+
 ## Run the kit
 
 `kit/blocks.py` drives the workload, `kit/normalize.py` turns its output into a
