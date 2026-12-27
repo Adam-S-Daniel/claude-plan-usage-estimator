@@ -67,3 +67,45 @@ def test_importing_has_no_side_effects(tmp_path):
     assert not (tmp_path / "calls.jsonl").exists()
     d = blocks.Driver([], str(tmp_path / "o"))
     assert d.state["meter"] == -1
+
+
+def fake_run(tmp_path, monkeypatch, readings, stop_at, plan=None):
+    """Drive run() with canned meter readings instead of the CLI; returns (driver, models called)."""
+    monkeypatch.setattr(blocks.time, "sleep", lambda _s: None)
+    plan = plan or [{"name": n, "model": n, "kind": "out", "workers": 1, "ticks": 9, "usd": 99, "minutes": 5}
+                    for n in ("a", "b")]
+    d = blocks.Driver(plan, str(tmp_path / "o"), stop_at=stop_at)
+    called, left = [], iter(readings)
+
+    def call(model, kind, text, tag, sink):
+        called.append(model)
+        return {"rc": 0, "usage": {"output_tokens": 1}, "cost_usd": 1.0, "meters": [next(left)]}
+
+    monkeypatch.setattr(d, "call", call)
+    monkeypatch.setattr(d, "preflight", lambda allow: {"unguarded": False})
+    monkeypatch.setattr(d, "finish_guard", lambda record, start: None)
+    d.run()
+    return d, called
+
+
+@pytest.mark.parametrize("last", [{"seven_day": 0.97, "five_hour": 0.2}, {"seven_day": 0.95, "five_hour": 0.9}])
+def test_stop_at_ends_the_run_and_skips_later_blocks(tmp_path, monkeypatch, last):
+    readings = [{"seven_day": 0.94, "five_hour": 0.1}, {"seven_day": 0.95, "five_hour": 0.89}, last]
+    d, called = fake_run(tmp_path, monkeypatch, readings, {"seven_day": 97, "five_hour": 90})
+    assert called == ["a", "a", "a"]
+    assert "skipping remaining blocks" in open(d.LOG).read()
+
+
+def test_without_stop_at_blocks_end_on_their_own_limits(tmp_path, monkeypatch):
+    plan = [{"name": n, "model": n, "kind": "out", "workers": 1, "ticks": 9, "usd": 2, "minutes": 5}
+            for n in ("a", "b")]
+    _, called = fake_run(tmp_path, monkeypatch, [{"seven_day": 0.99}] * 4, None, plan)
+    assert called == ["a", "a", "b", "b"]
+
+
+@pytest.mark.parametrize("bad", ["97", "=97", "seven_day=", "seven_day=x", "seven_day=0", "seven_day=101"])
+def test_stop_at_rejects_malformed_limits(tmp_path, bad):
+    plan = tmp_path / "plan.json"
+    plan.write_text("[]")
+    with pytest.raises(SystemExit):
+        blocks.main([str(plan), str(tmp_path / "o"), "--stop-at", bad])

@@ -179,7 +179,8 @@ framed as a load test, because unframed filler drew safety-classifier refusals.
 | cw1h | the same with 1-hour caching |
 
 Each block runs until the all-models meter is a set number of points above its
-first reading. Dollar and minute limits are safeties only. Small probe calls
+first reading. Dollar and minute limits are safeties only, and `--stop-at
+seven_day=97` ends the whole run at a level the account must not pass. Small probe calls
 every 10 seconds add readings between calls during the cache-write blocks.
 Run 2 used Fable 5.2 for all four blocks and Opus 5.5 for one cache-read block,
 from 08:00 to 08:50 on 2026-11-20.
