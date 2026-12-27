@@ -12,7 +12,7 @@ squares fit finds the factors f in
                               + f_other x other + rest
 `f_other` absorbs how well the prior prices ordinary work, so it does not bend
 the two factors wanted. Ranges are the 95% bootstrap range over intervals,
-widened to hold every fit in `variants`. See docs/method.md, "Run 3".
+widened to hold the `from_dec_24`, `quiet` and `rest_free` fits. See docs/method.md, "Run 3".
 Needs numpy.
 """
 import argparse
@@ -26,9 +26,10 @@ WANTED = {"claude-opus-5-6": 0, "claude-sonnet-5-6": 1}
 QUIET_SHARE = 0.3  # of a meter point: most other logged use in a "quiet" interval
 
 
-def _solve(rows, share):
-    a = np.array([[r["prior_points"][g] for g in GROUPS] for r in rows])
-    y = np.array([r["meter_points"] / share - r["prior_points"]["rest_eval"] for r in rows])
+def _solve(rows, share, groups=GROUPS):
+    a = np.array([[r["prior_points"][g] for g in groups] for r in rows])
+    held = [0.0 if "rest_eval" in groups else r["prior_points"]["rest_eval"] for r in rows]
+    y = np.array([r["meter_points"] / share - h for r, h in zip(rows, held)])
     f = np.linalg.lstsq(a, y, rcond=None)[0]
     rng = np.random.default_rng(SEED)
     picks = rng.integers(0, len(y), (DRAWS, len(y)))
@@ -36,7 +37,7 @@ def _solve(rows, share):
     low, high = np.percentile(boot, [2.5, 97.5], axis=0)
     rmse = float(np.sqrt(np.mean((a @ f - y) ** 2))) * share
     return {"intervals": len(y), "rmse_meter_points": round(rmse, 4),
-            "factors": {g: [round(float(v), 4) for v in (f[i], low[i], high[i])] for i, g in enumerate(GROUPS)}}
+            "factors": {g: [round(float(v), 4) for v in (f[i], low[i], high[i])] for i, g in enumerate(groups)}}
 
 
 def compute(doc):
@@ -46,11 +47,12 @@ def compute(doc):
         "used": _solve(used, share),
         "from_dec_24": _solve([r for r in used if r["day"] >= "2026-12-24"], share),
         "quiet": _solve([r for r in used if r["prior_points"]["other_logged"] * share <= QUIET_SHARE], share),
+        "rest_free": _solve(used, share, (*GROUPS, "rest_eval")),
         "with_unexplained_rise": _solve([r for r in doc["intervals"] if r["excluded"] in (None, "unexplained rise")], share),
     }
     models = {}
     for model, i in WANTED.items():
-        mine = [fits[k]["factors"][GROUPS[i]] for k in ("used", "from_dec_24", "quiet")]
+        mine = [fits[k]["factors"][GROUPS[i]] for k in ("used", "from_dec_24", "quiet", "rest_free")]
         models[model] = {"point": mine[0][0], "low": min(m[1] for m in mine), "high": max(m[2] for m in mine)}
     return {"run": doc["run"], "prior": doc["prior"], "priced_as": doc["priced_as"], "rate_share": share,
             "models": models, "variants": fits}

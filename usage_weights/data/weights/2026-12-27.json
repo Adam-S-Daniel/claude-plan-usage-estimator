@@ -11,7 +11,7 @@
     "2026-11-19-night1": "79 Opus and 106 Sonnet runs of real agent workloads (742 calls, all 5-minute cache writes), analyzed by meter ticks with kit/intervals.py",
     "2026-11-20-night2": "Synthetic blocks, one dominant token type each (755 calls), fitted by linear program with kit/fit.py",
     "atlas-2026-10-29": "Atlas ADE, Plan usage burn data, model a5v3: https://atlas-ade.dev/docs/plan-usage-burn-data/",
-    "2026-12-24-evals": "Eval runs on Opus 5.6 and Sonnet 5.6 (all 1-hour cache writes) during a half-rate promotion, 48 one-point meter intervals, fitted with kit/tick_factors.py"
+    "2026-12-24-evals": "Eval runs on Opus 5.6 and Sonnet 5.6 (cache writes 99% 1-hour) during a half-rate promotion, 48 one-point meter intervals, fitted with kit/tick_factors.py"
   },
   "notes": [
     "One account, on Max 20x (renamed Ultra).",
@@ -40,7 +40,7 @@
           "output": {
             "point": 1.6082151028300706,
             "low": 1.4455231646240883,
-            "high": 1.719911411815306,
+            "high": 1.9277759489157915,
             "basis": "joint",
             "source": "2026-12-24-evals",
             "note": "Output and 1-hour cache writes were measured together, as one factor on claude-opus-5-5."
@@ -64,7 +64,7 @@
           "cache_write_1h": {
             "point": 0.2307439060582276,
             "low": 0.20740114970693446,
-            "high": 0.24676989821697876,
+            "high": 0.2765939404966136,
             "basis": "joint",
             "source": "2026-12-24-evals",
             "note": "Output and 1-hour cache writes were measured together, as one factor on claude-opus-5-5."
@@ -81,7 +81,7 @@
           },
           "output": {
             "point": 1.284381890034877,
-            "low": 1.1643224324107329,
+            "low": 1.0484121868115037,
             "high": 1.4326827585382786,
             "basis": "joint",
             "source": "2026-12-24-evals",
@@ -105,7 +105,7 @@
           },
           "cache_write_1h": {
             "point": 0.18348312714783954,
-            "low": 0.16633177605867613,
+            "low": 0.14977316954450054,
             "high": 0.20466896550546837,
             "basis": "joint",
             "source": "2026-12-24-evals",

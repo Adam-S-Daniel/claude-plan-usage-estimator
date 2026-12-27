@@ -19,7 +19,7 @@ def _doc(f_opus, f_sonnet, f_other, share=0.5):
     rows = []
     for i in range(24):
         p = {"opus_eval": 0.4 + 0.05 * (i % 7), "sonnet_eval": 0.3 + 0.07 * (i % 5),
-             "other_logged": 0.1 * (i % 3), "rest_eval": 0.02}
+             "other_logged": 0.1 * (i % 3), "rest_eval": 0.02 * (i % 4)}
         moved = f_opus * p["opus_eval"] + f_sonnet * p["sonnet_eval"] + f_other * p["other_logged"] + p["rest_eval"]
         rows.append({"day": "2026-12-24", "meter_points": moved * share, "excluded": None, "prior_points": p})
     return {"run": "r", "prior": "p", "priced_as": {}, "rate_share": share, "intervals": rows}
@@ -42,6 +42,9 @@ def test_the_committed_factors_come_from_the_committed_intervals():
     got = tf.compute(json.loads((RUN / "intervals.json").read_text(encoding="utf-8")))
     want = _factors()
     assert got["variants"]["used"]["intervals"] == want["variants"]["used"]["intervals"] == 48
+    for name, fit in want["variants"].items():
+        for group, row in fit["factors"].items():
+            assert got["variants"][name]["factors"][group] == pytest.approx(row, abs=2e-4)
     for model, row in want["models"].items():
         assert got["models"][model] == pytest.approx(row, abs=2e-4)
 

@@ -208,14 +208,19 @@ how many times the 5.5 model's weights the 5.6 model moves the meter.
   for Sonnet evals and one for all other logged use, so that how well the table
   prices ordinary work does not bend the first two.
 
-The factors are 0.91 for Opus 5.6 (0.82 to 0.97) and 0.96 for Sonnet 5.6 (0.87
-to 1.07). Each range is the 95% bootstrap range, widened to hold the fits on
-the later days alone and on the intervals with little other use. The fit misses
-an interval's one point by 0.06 on average. So Opus 5.6 is a little lighter
-than the table's Opus 5.5 row, and Sonnet 5.6 cannot be told from Sonnet 5.5.
-The two factors trade off: their total is known better than either.
+The factors are 0.91 for Opus 5.6 (0.82 to 1.09) and 0.96 for Sonnet 5.6 (0.78
+to 1.07). Each range is the 95% bootstrap range, widened to hold three other
+fits: the later days alone, the intervals with little other use, and one that
+also fits the eval runs' other models (mostly Fable judge calls), which the main
+fit holds at the table. The main fit misses an interval's one point by 0.06 on
+average. Both ranges include 1, so neither model can be told from its 5.5
+version. The two factors trade off: their total is known better than either.
 
-Cache writes were all 1-hour writes, which table `2026-11-20` prices as a
+The meter was partly reset in the middle of this run (99 to 78, 2026-12-27
+00:39 to 00:44). No interval spans it, and intervals before and after it took
+about the same tokens per point.
+
+Cache writes were 99% 1-hour writes, which table `2026-11-20` prices as a
 stand-in equal to 5-minute writes. The factor therefore measures the 5.6 weight
 of this mix, not a clean ratio of the two models.
 
@@ -234,8 +239,8 @@ of this mix, not a clean ratio of the two models.
   and the Sonnet factor rests on a single interval.
 - Table `2026-12-27` is table `2026-11-20` with two rows added. A 5.6 weight is
   the 5.5 weight times run 3's factor: `joint` for output and 1-hour cache
-  writes, `assumed` for the rest. Cache reads were 13% of the Opus points and
-  10% of the Sonnet points, too little to separate.
+  writes, `assumed` for the rest. Cache reads were 10% of the Opus evals'
+  points and 8% of the Sonnet evals', too little to separate.
 - Everything else is a stand-in: `assumed`, with a range of 0.5 to 2 times the
   point. That factor comes from the directly measured weights, which landed
   between 0.53 and 1.79 times the prior.

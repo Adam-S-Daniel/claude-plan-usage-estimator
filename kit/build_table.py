@@ -247,7 +247,7 @@ def extend_table(table_id, base, factors):
                 added[model][t] = _weight(p * f["point"], "assumed", "assumption",
                                           f"Too little of the measured mix to separate. Stand-in is {older}'s weight times the mix factor.")
     table["meters"]["all_models"]["models"] = {**added, **rows}
-    table["sources"][run] = ("Eval runs on Opus 5.6 and Sonnet 5.6 (all 1-hour cache writes) during a half-rate promotion, "
+    table["sources"][run] = ("Eval runs on Opus 5.6 and Sonnet 5.6 (cache writes 99% 1-hour) during a half-rate promotion, "
                              "48 one-point meter intervals, fitted with kit/tick_factors.py")
     table["notes"].append(f"Rows for {' and '.join(added)} are new in this table; every other row is table {base['id']}'s, unchanged.")
     table["notes"].append("The new rows were measured while the plan counted use at half the usual rate, as the vendor "

@@ -25,15 +25,15 @@ All-models weekly meter: millions of tokens per point (range), table `2026-12-27
 | Model | Token type | M tokens per point | Basis |
 | --- | --- | --- | --- |
 | claude-opus-5-6 | input | 3.29 (1.65 to 6.58) | assumed |
-| claude-opus-5-6 | output | 0.622 (0.581 to 0.692) | joint |
+| claude-opus-5-6 | output | 0.622 (0.519 to 0.692) | joint |
 | claude-opus-5-6 | cache_read | 104 (52 to 208) | assumed |
 | claude-opus-5-6 | cache_write_5m | 4.33 (2.17 to 8.67) | assumed |
-| claude-opus-5-6 | cache_write_1h | 4.33 (4.05 to 4.82) | joint |
+| claude-opus-5-6 | cache_write_1h | 4.33 (3.62 to 4.82) | joint |
 | claude-sonnet-5-6 | input | 5.21 (2.61 to 10.4) | assumed |
-| claude-sonnet-5-6 | output | 0.779 (0.698 to 0.859) | joint |
+| claude-sonnet-5-6 | output | 0.779 (0.698 to 0.954) | joint |
 | claude-sonnet-5-6 | cache_read | 205 (103 to 411) | assumed |
 | claude-sonnet-5-6 | cache_write_5m | 5.45 (2.73 to 10.9) | assumed |
-| claude-sonnet-5-6 | cache_write_1h | 5.45 (4.89 to 6.01) | joint |
+| claude-sonnet-5-6 | cache_write_1h | 5.45 (4.89 to 6.68) | joint |
 | claude-fable-5-2 | input | 0.7 (0.35 to 1.4) | assumed |
 | claude-fable-5-2 | output | 0.303 (0.268 to 0.318) | measured |
 | claude-fable-5-2 | cache_read | 39.9 (31.8 to 64) | measured |
