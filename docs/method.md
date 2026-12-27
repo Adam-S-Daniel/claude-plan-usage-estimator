@@ -225,6 +225,38 @@ Cache writes were 99% 1-hour writes, which table `2026-11-20` prices as a
 stand-in equal to 5-minute writes. The factor therefore measures the 5.6 weight
 of this mix, not a clean ratio of the two models.
 
+## Run 4: Opus cache reads again (`kit/plan.opus-cache-read.json`)
+
+Everyday use disagreed with the Opus cache-read weight. Over the six reset weeks
+from 2026-11-09 to 2026-12-20, before any promotion, table `2026-12-27` put the
+owner's logged use 26% above the meter. Fitting Opus cache reads as their own
+factor (12-hour bins, non-negative least squares) gave 0.23 times the table (95%
+bootstrap range 0.09 to 0.40) and 0.97 for everything else.
+
+So the `cr` block ran again on 2026-12-27, for one whole meter point on Opus 5.5
+and one on Opus 5.6. Ticks are known to a fraction of a second. At the announced
+half rate, a point took 322M cache-read tokens on Opus 5.5 and 310M on Opus 5.6
+beside its small other use. Divided by 0.5, both weights are 0.0062, or about
+162M tokens per point (152M to 173M).
+
+Three results now disagree:
+
+| Source | Points per million tokens | Times table `2026-12-27` |
+| --- | --- | --- |
+| Run 2 (in the tables) | 0.0106 (0.0072 to 0.0114) | 1 |
+| Run 4, divided by 0.5 | 0.0062 (0.0058 to 0.0065) | 0.58 |
+| Everyday use, six weeks | 0.0024 (0.0009 to 0.0042) | 0.23 |
+
+- Run 2's value is the weakest: one tick, right after a cache-write block.
+- Run 4 brings the six weeks' error from 26% to about 15%.
+- If the offer did not halve cache reads, run 4 means 0.0031, 0.29 times the
+  table. That lies inside the everyday range and brings the error to about 5%.
+  Logged use during the offer has too few Opus cache reads to test it.
+
+The same block at the usual rate, after the offer ends on 2027-01-03, separates
+the last two: a point would take about 162M tokens or about 322M. Until then no
+table changes, because a released table is never edited.
+
 ## Putting the runs together (`kit/build_table.py`)
 
 - Fable rows come straight from run 2's fit. Both meters are fitted, so the

@@ -2,11 +2,17 @@
 
 What these tables can and cannot tell you.
 
-- **One account, two nights and one week of evals.** Everything was measured on one Max 20x account
+- **One account, a few short runs and one week of evals.** Everything was measured on one Max 20x account
   (renamed Ultra). Other plans or accounts may weigh tokens differently.
-- **Some weights rest on one or two ticks.** Opus cache read rests on one
-  all-models tick, and Fable 1-hour cache writes on one all-models and one
-  Fable-meter tick. Their ranges are wide for that reason.
+- **The Opus cache-read weight is too high.** Tables `2026-11-20` and
+  `2026-12-27` rest it on one all-models tick. A second run measured about 162M
+  tokens per point for Opus 5.5 and 5.6, against the tables' 95M and 104M, and
+  everyday use points lower still, to about 400M. For work that is mostly Opus
+  cache reads, expect these tables to read high: by 26% over six weeks of the
+  owner's own use. The new value waits for one more run at the usual rate (see
+  run 4 in `method.md`).
+- **Fable 1-hour cache writes rest on one all-models and one Fable-meter
+  tick.** Their range is wide for that reason.
 - **Fable rows were measured during the Fable 5.2 launch offer.** The Fable
   meter may be more generous then than later. Re-run the Fable blocks after
   the offer ends; `kit/blocks.py` and the plan need no changes.
