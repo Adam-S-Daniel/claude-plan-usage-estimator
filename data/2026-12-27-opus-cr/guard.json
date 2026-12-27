@@ -1,0 +1,11 @@
+{
+ "guard": {
+  "other_sessions_seen": 1,
+  "recent_transcripts": 2,
+  "unguarded": true,
+  "foreign_calls": 0,
+  "idle_minutes": 5.4,
+  "idle_ticks": 0
+ },
+ "evidence": []
+}
