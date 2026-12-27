@@ -27,6 +27,7 @@ from usage_weights import TOKEN_TYPES, load_table  # noqa: E402
 from usage_weights.records import resolve_model  # noqa: E402
 
 MODES = ("end", "linear")
+CROSSED_S = 10  # calls started together can report a tick out of order; a one-point dip this soon after it is that
 
 
 def parse_iso(s):
@@ -43,6 +44,9 @@ def find_ticks(readings):
                  key=lambda r: parse_iso(r["at"]))
     ticks, prev = [], None
     for r in cli:
+        if ticks and r["percent"] == ticks[-1]["value"] - 1 == prev["percent"] - 1 and (
+                parse_iso(r["at"]) - parse_iso(ticks[-1]["at"])).total_seconds() < CROSSED_S:
+            continue
         if prev is not None and r["percent"] != prev["percent"]:
             ticks.append({"value": r["percent"], "at": r["at"], "previous_reading_at": prev["at"]})
         prev = r

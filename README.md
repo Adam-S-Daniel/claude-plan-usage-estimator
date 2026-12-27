@@ -4,7 +4,7 @@ Predict how much of a Claude subscription's weekly allowance a piece of work
 used, from its token counts by type.
 
 This repo holds dated weight tables, one estimate function, the measurement
-kit that produced the tables, the data from the three measurement runs, and the
+kit that produced the tables, the data from the four measurement runs, and the
 method. It is one account's measurements (Max 20x, now called Ultra). It takes
 no data from other accounts and it is not a usage monitor: it turns token
 counts you already have into points. A point is 1% of the weekly allowance on
@@ -167,7 +167,8 @@ The fit needs `pip install ".[fit]"`. The committed runs are in `data/`.
 ## Limits
 
 One account, contexts under 200k tokens, Fable rows measured during
-a launch offer, and several rows are stand-ins. See [docs/limits.md](docs/limits.md).
+a launch offer, and several rows are stand-ins. The Opus cache-read weight is
+known to be too high, by at least 1.5 times. See [docs/limits.md](docs/limits.md).
 
 ## License
 

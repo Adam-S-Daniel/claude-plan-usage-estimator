@@ -27,8 +27,12 @@ The first block gets one extra tick (the lead-in, which only fills the part of
 a point already used). See plan.example.json.
 
 Usage: blocks.py <plan.json> <out dir> [--probe-model ID] [--start ISO_UTC] [--test]
-                 [--idle-minutes N] [--gap-minutes N] [--allow-outside-use]
+                 [--idle-minutes N] [--gap-minutes N] [--allow-outside-use] [--stop-at METER=PCT]
 --test sends one call of each block (two for cr: warm, then read) and stops.
+
+--stop-at ends the whole run, not only the block, once a meter reads PCT or more
+(seven_day=97, five_hour=90; repeat it for several meters). `ticks` counts from
+wherever a block starts, so use it when the account has a level it must not pass.
 
 Guard (kit/guard.py): before the first call the driver refuses to start while other `claude`
 processes or recently changed transcripts are visible (--allow-outside-use overrides and marks
@@ -149,8 +153,9 @@ def parse_cli_output(stdout):
 class Driver:
     """One run: paths, lock, and the meter and dollar state shared by the workers."""
 
-    def __init__(self, plan, out, words=100000, probe_model=None):
+    def __init__(self, plan, out, words=100000, probe_model=None, stop_at=None):
         self.plan, self.out, self.words, self.probe_model = plan, out, words, probe_model
+        self.limits = dict(stop_at or {})  # meter key -> whole percent that ends the run
         os.makedirs(out, exist_ok=True)
         self.CALLS, self.PROBES, self.LOG = (os.path.join(out, n) for n in ('calls.jsonl', 'probes.jsonl', 'log.txt'))
         self.lock = threading.Lock()
@@ -192,6 +197,11 @@ class Driver:
             if isinstance(m.get('seven_day_overage_included'), (int, float)):
                 self.state['meter_fable'] = max(self.state['meter_fable'],
                                                 int(round(m['seven_day_overage_included'] * 100, 6)))
+            for key, limit in self.limits.items():
+                v = m.get(key)
+                if isinstance(v, (int, float)) and round(v * 100, 6) >= limit and not self.stop_all.is_set():
+                    self.stop_all.set()
+                    self.log(f'stop: {key} reads {v * 100:g}, limit {limit:g}')
         if count_cost and rec['cost_usd']:
             self.state['spent'] += rec['cost_usd']
 
@@ -338,15 +348,32 @@ class Driver:
         if idle_minutes:
             self.idle(idle_minutes)
         for n, b in enumerate(self.plan):
+            if self.stop_all.is_set():
+                self.log('stop limit reached: skipping remaining blocks')
+                break
             if time.time() >= hard_end:
                 self.log('hard time limit: skipping remaining blocks')
                 break
             if n and gap_minutes:
                 self.idle(gap_minutes)
+                if self.stop_all.is_set():
+                    continue
             self.run_block(b, n == 0, hard_end)
         self.stop_all.set()
         self.finish_guard(record, run_start)
         self.log('driver done')
+
+
+def stop_limit(text):
+    """Parse METER=PCT for --stop-at, as (key, percent)."""
+    key, sep, pct = text.partition('=')
+    try:
+        value = float(pct)
+    except ValueError:
+        value = 0.0
+    if not key or not sep or not 0 < value <= 100:
+        raise argparse.ArgumentTypeError(f'{text!r} is not METER=PCT with PCT above 0 and at most 100')
+    return key, value
 
 
 def main(argv=None):
@@ -362,6 +389,8 @@ def main(argv=None):
     ap.add_argument('--gap-minutes', type=float, default=0, help='probed idle gap between blocks')
     ap.add_argument('--allow-outside-use', action='store_true',
                     help='start although other claude processes or recent transcripts are visible; marks the run unguarded')
+    ap.add_argument('--stop-at', type=stop_limit, action='append', default=[], metavar='METER=PCT',
+                    help='end the run once this meter reads PCT or more, e.g. seven_day=97; repeatable')
     args = ap.parse_args(argv)
     with open(args.plan) as fh:
         plan = json.load(fh)
@@ -369,7 +398,7 @@ def main(argv=None):
         ap.error('--probe-model is required when any block is cw5, cw1h or in')
     if (args.idle_minutes or args.gap_minutes) and not args.probe_model:
         ap.error('--probe-model is required for --idle-minutes and --gap-minutes')
-    d = Driver(plan, args.out, args.words, args.probe_model)
+    d = Driver(plan, args.out, args.words, args.probe_model, dict(args.stop_at))
     if not args.test and os.path.exists(d.CALLS) and os.path.getsize(d.CALLS):
         sys.exit(f'REFUSED: {d.CALLS} already has rows')
     if args.test:

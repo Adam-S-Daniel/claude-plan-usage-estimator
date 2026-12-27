@@ -1,0 +1,4 @@
+[
+  {"name": "opus55-cr", "model": "claude-opus-5-5", "kind": "cr", "workers": 12, "ticks": 1, "usd": 450, "minutes": 110},
+  {"name": "opus56-cr", "model": "claude-opus-5-6", "kind": "cr", "workers": 12, "ticks": 1, "usd": 450, "minutes": 110}
+]

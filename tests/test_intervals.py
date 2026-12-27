@@ -69,3 +69,16 @@ def test_committed_intervals_file_matches():
     committed = json.load(open(os.path.join(NIGHT1, "intervals.json")))
     _t, fresh = _run()
     assert json.loads(json.dumps(fresh)) == committed["intervals"]
+
+
+def test_readings_that_cross_at_a_tick_make_one_tick():
+    at = ["00:00.00", "00:01.00", "00:01.01", "00:01.02", "00:02.00", "05:00.00"]
+    r = [{"at": f"2026-01-01T00:{t}Z", "meter": "all_models", "reader": "cli", "percent": p}
+         for t, p in zip(at, [95, 96, 95, 96, 96, 97])]
+    assert [t["value"] for t in iv.find_ticks(r)] == [96, 97]
+
+
+def test_a_later_fall_is_still_a_change():
+    r = [{"at": f"2026-01-01T00:0{n}:00Z", "meter": "all_models", "reader": "cli", "percent": p}
+         for n, p in enumerate([95, 96, 95, 0])]
+    assert [t["value"] for t in iv.find_ticks(r)] == [96, 95, 0]
