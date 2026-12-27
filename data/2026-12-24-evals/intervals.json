@@ -1,0 +1,1001 @@
+{
+ "run": "2026-12-24-evals",
+ "prior": "2026-11-20",
+ "priced_as": {
+  "claude-opus-5-6": "claude-opus-5-5",
+  "claude-sonnet-5-6": "claude-sonnet-5-5"
+ },
+ "rate_share": 0.5,
+ "intervals": [
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": "tick time not known to a minute",
+   "prior_points": {
+    "opus_eval": 0.068954,
+    "sonnet_eval": 0.043457,
+    "rest_eval": 0.0,
+    "other_logged": 0.280576
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": "tick time not known to a minute",
+   "prior_points": {
+    "opus_eval": 0.2273,
+    "sonnet_eval": 0.330054,
+    "rest_eval": 0.043975,
+    "other_logged": 0.740166
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": "unexplained rise",
+   "prior_points": {
+    "opus_eval": 0.083123,
+    "sonnet_eval": 0.278483,
+    "rest_eval": 0.026068,
+    "other_logged": 0.841685
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": "unexplained rise",
+   "prior_points": {
+    "opus_eval": 0.168555,
+    "sonnet_eval": 0.202691,
+    "rest_eval": 0.065418,
+    "other_logged": 0.819984
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": "unexplained rise",
+   "prior_points": {
+    "opus_eval": 0.116473,
+    "sonnet_eval": 0.434744,
+    "rest_eval": 0.018658,
+    "other_logged": 1.570853
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.606414,
+    "sonnet_eval": 0.632882,
+    "rest_eval": 0.229449,
+    "other_logged": 0.954328
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.667631,
+    "sonnet_eval": 0.746431,
+    "rest_eval": 0.25885,
+    "other_logged": 0.792675
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.506787,
+    "sonnet_eval": 0.778171,
+    "rest_eval": 0.223919,
+    "other_logged": 0.952159
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.567707,
+    "sonnet_eval": 0.750815,
+    "rest_eval": 0.187548,
+    "other_logged": 0.83039
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.800177,
+    "sonnet_eval": 0.546936,
+    "rest_eval": 0.282386,
+    "other_logged": 0.618351
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": "tick time not known to a minute",
+   "prior_points": {
+    "opus_eval": 0.236587,
+    "sonnet_eval": 0.263675,
+    "rest_eval": 0.057068,
+    "other_logged": 2.770155
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.040266,
+    "sonnet_eval": 0.437887,
+    "rest_eval": 0.031506,
+    "other_logged": 1.264465
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.193553,
+    "sonnet_eval": 0.952389,
+    "rest_eval": 0.054749,
+    "other_logged": 1.271239
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.234606,
+    "sonnet_eval": 1.162346,
+    "rest_eval": 0.019599,
+    "other_logged": 0.960012
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": "tick time not known to a minute",
+   "prior_points": {
+    "opus_eval": 0.171675,
+    "sonnet_eval": 1.129756,
+    "rest_eval": 0.027875,
+    "other_logged": 0.971918
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.075675,
+    "sonnet_eval": 0.774884,
+    "rest_eval": 0.01574,
+    "other_logged": 1.297752
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.130899,
+    "sonnet_eval": 1.291359,
+    "rest_eval": 0.026698,
+    "other_logged": 0.554206
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.094201,
+    "sonnet_eval": 1.040332,
+    "rest_eval": 0.003692,
+    "other_logged": 1.288468
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.374098,
+    "sonnet_eval": 0.278806,
+    "rest_eval": 0.130354,
+    "other_logged": 1.813872
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.760777,
+    "sonnet_eval": 0.560058,
+    "rest_eval": 0.199703,
+    "other_logged": 0.83319
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.648817,
+    "sonnet_eval": 0.517767,
+    "rest_eval": 0.170983,
+    "other_logged": 0.747723
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.823537,
+    "sonnet_eval": 0.502711,
+    "rest_eval": 0.265629,
+    "other_logged": 0.436135
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.982048,
+    "sonnet_eval": 0.676521,
+    "rest_eval": 0.229581,
+    "other_logged": 0.345598
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.880502,
+    "sonnet_eval": 0.575835,
+    "rest_eval": 0.301912,
+    "other_logged": 0.547439
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.939949,
+    "sonnet_eval": 0.772577,
+    "rest_eval": 0.32504,
+    "other_logged": 0.177127
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.04411,
+    "sonnet_eval": 0.591312,
+    "rest_eval": 0.270842,
+    "other_logged": 0.222854
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.819445,
+    "sonnet_eval": 0.202566,
+    "rest_eval": 0.282553,
+    "other_logged": 0.949575
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.818095,
+    "sonnet_eval": 0.593865,
+    "rest_eval": 0.161525,
+    "other_logged": 0.464141
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.874576,
+    "sonnet_eval": 0.176176,
+    "rest_eval": 0.264257,
+    "other_logged": 0.721052
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.962178,
+    "sonnet_eval": 0.569566,
+    "rest_eval": 0.205983,
+    "other_logged": 0.437583
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 1.085292,
+    "sonnet_eval": 0.294257,
+    "rest_eval": 0.332702,
+    "other_logged": 0.399835
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.949109,
+    "sonnet_eval": 0.582836,
+    "rest_eval": 0.177821,
+    "other_logged": 0.243296
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.986379,
+    "sonnet_eval": 0.478234,
+    "rest_eval": 0.232329,
+    "other_logged": 0.221196
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.121521,
+    "sonnet_eval": 0.821239,
+    "rest_eval": 0.14131,
+    "other_logged": 0.16493
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.153722,
+    "sonnet_eval": 0.712623,
+    "rest_eval": 0.260395,
+    "other_logged": 0.13648
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.008762,
+    "sonnet_eval": 0.887548,
+    "rest_eval": 0.149741,
+    "other_logged": 0.180806
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.091748,
+    "sonnet_eval": 0.79024,
+    "rest_eval": 0.153226,
+    "other_logged": 0.15938
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.091809,
+    "sonnet_eval": 0.836209,
+    "rest_eval": 0.160152,
+    "other_logged": 0.157036
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.924307,
+    "sonnet_eval": 0.592849,
+    "rest_eval": 0.094087,
+    "other_logged": 0.186372
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.090004,
+    "sonnet_eval": 0.832524,
+    "rest_eval": 0.21541,
+    "other_logged": 0.134834
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.048262,
+    "sonnet_eval": 0.810358,
+    "rest_eval": 0.164372,
+    "other_logged": 0.162257
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.928089,
+    "sonnet_eval": 0.814608,
+    "rest_eval": 0.076353,
+    "other_logged": 0.571537
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.855849,
+    "sonnet_eval": 0.765006,
+    "rest_eval": 0.165255,
+    "other_logged": 0.458853
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.040155,
+    "sonnet_eval": 0.926949,
+    "rest_eval": 0.053294,
+    "other_logged": 0.162049
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.920477,
+    "sonnet_eval": 0.870937,
+    "rest_eval": 0.032345,
+    "other_logged": 0.34431
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.89042,
+    "sonnet_eval": 0.664569,
+    "rest_eval": 0.026292,
+    "other_logged": 0.318905
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.901946,
+    "sonnet_eval": 0.581417,
+    "rest_eval": 0.020976,
+    "other_logged": 0.144325
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.952864,
+    "sonnet_eval": 0.729873,
+    "rest_eval": 0.034901,
+    "other_logged": 0.214206
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.028869,
+    "sonnet_eval": 0.743161,
+    "rest_eval": 0.091024,
+    "other_logged": 0.208251
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.120772,
+    "sonnet_eval": 0.832894,
+    "rest_eval": 0.038545,
+    "other_logged": 0.152385
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.034545,
+    "sonnet_eval": 0.825538,
+    "rest_eval": 0.083995,
+    "other_logged": 0.188732
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.113149,
+    "sonnet_eval": 0.70819,
+    "rest_eval": 0.085279,
+    "other_logged": 0.200483
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.928244,
+    "sonnet_eval": 0.719616,
+    "rest_eval": 0.028737,
+    "other_logged": 0.439299
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.446731,
+    "sonnet_eval": 0.811945,
+    "rest_eval": 0.024907,
+    "other_logged": 0.440633
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.606849,
+    "sonnet_eval": 1.044966,
+    "rest_eval": 0.024806,
+    "other_logged": 0.42044
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.373928,
+    "sonnet_eval": 1.393696,
+    "rest_eval": 0.036861,
+    "other_logged": 0.340331
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.006288,
+    "sonnet_eval": 1.285032,
+    "rest_eval": 0.030726,
+    "other_logged": 1.003308
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.764396,
+    "sonnet_eval": 0.543379,
+    "rest_eval": 0.014403,
+    "other_logged": 0.441783
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.470785,
+    "sonnet_eval": 1.254963,
+    "rest_eval": 0.023681,
+    "other_logged": 0.351707
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.947739,
+    "sonnet_eval": 0.734645,
+    "rest_eval": 0.033333,
+    "other_logged": 0.338298
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.780697,
+    "sonnet_eval": 1.029674,
+    "rest_eval": 0.021759,
+    "other_logged": 0.230828
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.022003,
+    "sonnet_eval": 0.70658,
+    "rest_eval": 0.030971,
+    "other_logged": 0.311741
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.969733,
+    "sonnet_eval": 0.606508,
+    "rest_eval": 0.031971,
+    "other_logged": 0.490776
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.663809,
+    "sonnet_eval": 0.673557,
+    "rest_eval": 0.025883,
+    "other_logged": 0.73977
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.689492,
+    "sonnet_eval": 0.245105,
+    "rest_eval": 0.01774,
+    "other_logged": 0.253893
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.089537,
+    "sonnet_eval": 0.187602,
+    "rest_eval": 0.007345,
+    "other_logged": 0.151272
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.454556,
+    "sonnet_eval": 0.308343,
+    "rest_eval": 0.015169,
+    "other_logged": 0.245154
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.318277,
+    "sonnet_eval": 0.236269,
+    "rest_eval": 0.011434,
+    "other_logged": 0.175151
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.740714,
+    "sonnet_eval": 0.224,
+    "rest_eval": 0.017667,
+    "other_logged": 0.177335
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.455826,
+    "sonnet_eval": 0.336789,
+    "rest_eval": 0.014749,
+    "other_logged": 0.08702
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.522487,
+    "sonnet_eval": 0.444487,
+    "rest_eval": 0.024238,
+    "other_logged": 0.091265
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.583531,
+    "sonnet_eval": 0.141127,
+    "rest_eval": 0.013675,
+    "other_logged": 0.231573
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.378568,
+    "sonnet_eval": 0.234801,
+    "rest_eval": 0.01848,
+    "other_logged": 0.088786
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.208379,
+    "sonnet_eval": 0.145462,
+    "rest_eval": 0.010496,
+    "other_logged": 0.052201
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.496312,
+    "sonnet_eval": 0.276496,
+    "rest_eval": 0.015398,
+    "other_logged": 0.121976
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.314545,
+    "sonnet_eval": 0.188626,
+    "rest_eval": 0.013493,
+    "other_logged": 0.039171
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.647111,
+    "sonnet_eval": 0.564544,
+    "rest_eval": 0.028578,
+    "other_logged": 0.399942
+   }
+  },
+  {
+   "day": "2026-12-25",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.137653,
+    "sonnet_eval": 0.792719,
+    "rest_eval": 0.041501,
+    "other_logged": 0.171598
+   }
+  },
+  {
+   "day": "2026-12-25",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.072616,
+    "sonnet_eval": 0.848884,
+    "rest_eval": 0.041558,
+    "other_logged": 0.230045
+   }
+  },
+  {
+   "day": "2026-12-25",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.896505,
+    "sonnet_eval": 0.627289,
+    "rest_eval": 0.027469,
+    "other_logged": 0.509276
+   }
+  },
+  {
+   "day": "2026-12-26",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.817449,
+    "sonnet_eval": 0.458525,
+    "rest_eval": 0.029246,
+    "other_logged": 0.553002
+   }
+  },
+  {
+   "day": "2026-12-26",
+   "meter_points": 1,
+   "excluded": "known work with no token log",
+   "prior_points": {
+    "opus_eval": 0.851319,
+    "sonnet_eval": 0.763001,
+    "rest_eval": 0.039074,
+    "other_logged": 0.34587
+   }
+  },
+  {
+   "day": "2026-12-26",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.118519,
+    "sonnet_eval": 0.826789,
+    "rest_eval": 0.037334,
+    "other_logged": 0.17546
+   }
+  },
+  {
+   "day": "2026-12-26",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.938677,
+    "sonnet_eval": 0.782615,
+    "rest_eval": 0.040769,
+    "other_logged": 0.376658
+   }
+  },
+  {
+   "day": "2026-12-26",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.021195,
+    "sonnet_eval": 0.740498,
+    "rest_eval": 0.037445,
+    "other_logged": 0.358889
+   }
+  },
+  {
+   "day": "2026-12-27",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.721082,
+    "sonnet_eval": 1.215474,
+    "rest_eval": 0.027021,
+    "other_logged": 0.21164
+   }
+  },
+  {
+   "day": "2026-12-27",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.098581,
+    "sonnet_eval": 0.856813,
+    "rest_eval": 0.017579,
+    "other_logged": 0.147262
+   }
+  },
+  {
+   "day": "2026-12-27",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 1.037276,
+    "sonnet_eval": 0.868907,
+    "rest_eval": 0.02372,
+    "other_logged": 0.230744
+   }
+  },
+  {
+   "day": "2026-12-27",
+   "meter_points": 1,
+   "excluded": "tick time not known to a minute",
+   "prior_points": {
+    "opus_eval": 1.209705,
+    "sonnet_eval": 0.8414,
+    "rest_eval": 0.025221,
+    "other_logged": 0.160391
+   }
+  },
+  {
+   "day": "2026-12-27",
+   "meter_points": 1,
+   "excluded": null,
+   "prior_points": {
+    "opus_eval": 0.533346,
+    "sonnet_eval": 0.525307,
+    "rest_eval": 0.004455,
+    "other_logged": 1.27063
+   }
+  }
+ ]
+}

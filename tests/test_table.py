@@ -99,7 +99,7 @@ def test_every_basis_rule_in_the_2026_11_20_table():
 
 def test_readme_weight_tables_match_table_file():
     from kit import build_table as bt
-    table = load_table("2026-11-20")
+    table = load_table(bt.README_TABLE)
     text = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
     m = re.search(re.escape(bt.BEGIN) + r".*?" + re.escape(bt.END), text, re.S)
     assert m, "README has no weights block"

@@ -27,15 +27,15 @@ def _written(tmp_path, doc):
     return path
 
 
-def test_the_packaged_index_lists_one_table_at_12_35():
+def test_the_packaged_index_lists_its_tables_at_12_35():
     doc = load_index()
-    assert [(e["id"], e["usd_per_point"]) for e in doc["tables"]] == [("2026-11-20", 12.35)]
+    assert [(e["id"], e["usd_per_point"]) for e in doc["tables"]] == [("2026-11-20", 12.35), ("2026-12-27", 12.35)]
     assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", doc["tables"][0]["effective"])
 
 
 def test_the_prior_that_never_priced_is_not_listed():
     assert "atlas-2026-10-29" in list_tables()
-    assert [e["id"] for e in load_index()["tables"]] == ["2026-11-20"]
+    assert "atlas-2026-10-29" not in [e["id"] for e in load_index()["tables"]]
 
 
 def test_list_tables_does_not_pick_up_the_index():
@@ -67,6 +67,14 @@ def test_every_instant_on_record_is_priced_by_2026_11_20():
 def test_the_first_effective_precedes_every_instant_on_record():
     first = datetime.fromisoformat(load_index()["tables"][0]["effective"])
     assert first <= min(datetime.fromisoformat(i) for i in _instants_on_record())
+
+
+def test_the_5_6_table_prices_from_a_weekly_reset_and_never_before():
+    assert table_for("2027-01-11T16:59:59Z") == "2026-11-20"
+    assert table_for("2027-01-11T17:00:00Z") == "2026-12-27"
+    start = datetime.fromisoformat(load_index()["tables"][1]["effective"])
+    reset = datetime(2026, 10, 26, 17, tzinfo=timezone.utc)
+    assert (start - reset) % timedelta(days=7) == timedelta(0)
 
 
 def test_table_for_takes_datetimes_and_strings():
@@ -116,7 +124,7 @@ def test_the_index_ships_as_package_data():
 def test_the_version_is_the_pyproject_version():
     import tomllib
     with open(ROOT / "pyproject.toml", "rb") as fh:
-        assert tomllib.load(fh)["project"]["version"] == usage_weights.__version__ == "0.3.0"
+        assert tomllib.load(fh)["project"]["version"] == usage_weights.__version__ == "0.4.0"
 
 
 def test_load_index_by_path(tmp_path):

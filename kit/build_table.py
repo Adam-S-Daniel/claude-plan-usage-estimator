@@ -3,11 +3,13 @@
 
   build_table.py --atlas --out usage_weights/data/weights/atlas-2026-10-29.json
   build_table.py --id 2026-11-20 --night1 INTERVALS_JSON --night2 FIT_JSON --out TABLE_JSON
-  build_table.py --readme README.md [--id 2026-11-20]
+  build_table.py --id 2026-12-27 --base 2026-11-20 --factors FACTORS_JSON --out TABLE_JSON
+  build_table.py --readme README.md [--id 2026-12-27]
 
 Deterministic: the same inputs give the same bytes.
 """
 import argparse
+import copy
 import json
 import os
 import re
@@ -22,6 +24,8 @@ from usage_weights.table import load_table  # noqa: E402
 ATLAS_ID = "atlas-2026-10-29"
 NIGHT1 = "2026-11-19-night1"
 NIGHT2 = "2026-11-20-night2"
+EVALS3 = "2026-12-24-evals"
+README_TABLE = "2026-12-27"
 UNMEASURED = [0.5, 2.0]
 JOINT_FLOOR = 0.03  # see the table note on joint ranges
 OPUS, SONNET, HAIKU, FABLE = "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"
@@ -215,6 +219,42 @@ def build_table(table_id, night1, night2):
     }
 
 
+# Token types that made up nearly all of run 3's points and moved together.
+RUN3_JOINT = ("output", "cache_write_1h")
+
+
+def extend_table(table_id, base, factors):
+    """`base` with a row added for each model in `factors`: every weight is the priced-as model's times the factor."""
+    if factors["prior"] != base["id"]:
+        raise ValueError(f"the factors were fitted against table {factors['prior']}, not {base['id']}")
+    table = copy.deepcopy(base)
+    table["id"] = table_id
+    rows = table["meters"]["all_models"]["models"]
+    run = factors["run"]
+    added = {}
+    for model, f in factors["models"].items():
+        if model in rows:
+            raise ValueError(f"table {base['id']} already has a row for {model}")
+        older = factors["priced_as"][model]
+        added[model] = {}
+        for t in TOKEN_TYPES:
+            p = rows[older][t]["point"]
+            if t in RUN3_JOINT:
+                added[model][t] = _weight(p * f["point"], "joint", run,
+                                          f"Output and 1-hour cache writes were measured together, as one factor on {older}.",
+                                          p * f["low"], p * f["high"])
+            else:
+                added[model][t] = _weight(p * f["point"], "assumed", "assumption",
+                                          f"Too little of the measured mix to separate. Stand-in is {older}'s weight times the mix factor.")
+    table["meters"]["all_models"]["models"] = {**added, **rows}
+    table["sources"][run] = ("Eval runs on Opus 5.6 and Sonnet 5.6 (cache writes 99% 1-hour) during a half-rate promotion, "
+                             "48 one-point meter intervals, fitted with kit/tick_factors.py")
+    table["notes"].append(f"Rows for {' and '.join(added)} are new in this table; every other row is table {base['id']}'s, unchanged.")
+    table["notes"].append("The new rows were measured while the plan counted use at half the usual rate, as the vendor "
+                          "announced; the meter's movement was divided by 0.5. If the real share differed, they are off in proportion.")
+    return table
+
+
 def dumps(obj):
     return json.dumps(obj, indent=2) + "\n"
 
@@ -263,16 +303,23 @@ def main(argv=None):
     ap.add_argument("--id")
     ap.add_argument("--night1")
     ap.add_argument("--night2")
+    ap.add_argument("--base")
+    ap.add_argument("--factors")
     ap.add_argument("--out")
     ap.add_argument("--readme")
     args = ap.parse_args(argv)
     if args.readme:
-        rewrite_readme(args.readme, load_table(args.id or "2026-11-20"))
+        rewrite_readme(args.readme, load_table(args.id or README_TABLE))
         return
     if not args.out:
         ap.error("--out is required")
     if args.atlas:
         text = dumps(build_atlas())
+    elif args.base or args.factors:
+        if not (args.id and args.base and args.factors):
+            ap.error("--id, --base and --factors are required together")
+        with open(args.factors, encoding="utf-8") as fh:
+            text = dumps(extend_table(args.id, load_table(args.base), json.load(fh)))
     else:
         if not (args.id and args.night1 and args.night2):
             ap.error("--id, --night1 and --night2 are required")
