@@ -184,6 +184,41 @@ every 10 seconds add readings between calls during the cache-write blocks.
 Run 2 used Fable 5.2 for all four blocks and Opus 5.5 for one cache-read block,
 from 08:00 to 08:50 on 2026-11-20.
 
+## Run 3: a new model against an old one (`kit/tick_factors.py`)
+
+Nothing was spent on this run. From 2026-12-22 to 2026-12-27 thousands of eval
+runs on Opus 5.6 and Sonnet 5.6 ran on the account, and each recorded its
+tokens by type, its call end times and the CLI's meter readings. With about
+19,600 readings, most ticks are known to within seconds, so the meter moved
+exactly one point between two of them. The question is one number per model:
+how many times the 5.5 model's weights the 5.6 model moves the meter.
+
+- **Price.** Each interval's tokens are priced with table `2026-11-20`, 5.6 as
+  5.5 of the same family. Eval runs are charged at each call's end. Other
+  logged use is known in five-minute windows and spread evenly over each.
+- **Share.** The vendor announced that plan use counted half from 2026-12-21 to
+  2027-01-03, so the meter's movement is divided by 0.5. The fit cannot check
+  this: a different share would scale both factors alike.
+- **Leave out.** Of 90 intervals, 34 overlap work known to have run with no
+  token log, 5 have a tick not known to a minute, and 3 fall at
+  the start of the first day, two of which rose about 1.6 times as fast as the
+  logs explain, cause unknown. That last cut was made after seeing the data; `with_unexplained_rise` puts them
+  back.
+- **Fit.** Least squares over the other 48, with a factor for Opus evals, one
+  for Sonnet evals and one for all other logged use, so that how well the table
+  prices ordinary work does not bend the first two.
+
+The factors are 0.91 for Opus 5.6 (0.82 to 0.97) and 0.96 for Sonnet 5.6 (0.87
+to 1.07). Each range is the 95% bootstrap range, widened to hold the fits on
+the later days alone and on the intervals with little other use. The fit misses
+an interval's one point by 0.06 on average. So Opus 5.6 is a little lighter
+than the table's Opus 5.5 row, and Sonnet 5.6 cannot be told from Sonnet 5.5.
+The two factors trade off: their total is known better than either.
+
+Cache writes were all 1-hour writes, which table `2026-11-20` prices as a
+stand-in equal to 5-minute writes. The factor therefore measures the 5.6 weight
+of this mix, not a clean ratio of the two models.
+
 ## Putting the runs together (`kit/build_table.py`)
 
 - Fable rows come straight from run 2's fit. Both meters are fitted, so the
@@ -197,6 +232,10 @@ from 08:00 to 08:50 on 2026-11-20.
 - A joint range is never narrower than 3% either side of its point. Two
   intervals of the same Opus mix gave factors 2.3% either side of their mean,
   and the Sonnet factor rests on a single interval.
+- Table `2026-12-27` is table `2026-11-20` with two rows added. A 5.6 weight is
+  the 5.5 weight times run 3's factor: `joint` for output and 1-hour cache
+  writes, `assumed` for the rest. Cache reads were 13% of the Opus points and
+  10% of the Sonnet points, too little to separate.
 - Everything else is a stand-in: `assumed`, with a range of 0.5 to 2 times the
   point. That factor comes from the directly measured weights, which landed
   between 0.53 and 1.79 times the prior.
